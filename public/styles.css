@@ -42,6 +42,19 @@ main {
 
 .intro p { color: #565065; margin: .85rem 0 2rem; }
 
+.championship-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  margin: 0 0 1.25rem;
+  padding: .8rem 1rem;
+  border-radius: .9rem;
+  background: linear-gradient(110deg, #503396, #8a401c);
+  color: #fff;
+  font-weight: 800;
+}
+
 .choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
