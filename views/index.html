@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{APP_TITLE}}</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <span class="wordmark"><span aria-hidden="true">✦</span> The Pet Poll</span>
+      <span class="version">Version {{APP_VERSION}}</span>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>{{APP_TITLE}}</h1>
+        <p>Pick your favorite and see how the votes add up.</p>
+      </div>
+
+      <div class="choices" aria-label="Voting choices">
+        <section class="choice cats" aria-labelledby="cats-heading">
+          <span class="pet" aria-hidden="true">🐱</span>
+          <h2 id="cats-heading">Cats</h2>
+          <p class="votes"><span id="cats-count">—</span> votes</p>
+          <button type="button" data-choice="cats" disabled>Vote for cats <span aria-hidden="true">→</span></button>
+        </section>
+        <section class="choice dogs" aria-labelledby="dogs-heading">
+          <span class="pet" aria-hidden="true">🐶</span>
+          <h2 id="dogs-heading">Dogs</h2>
+          <p class="votes"><span id="dogs-count">—</span> votes</p>
+          <button type="button" data-choice="dogs" disabled>Vote for dogs <span aria-hidden="true">→</span></button>
+        </section>
+      </div>
+
+      <p class="status" id="status" role="status">Loading votes…</p>
+      <noscript>Enable JavaScript to vote and see the totals.</noscript>
+    </main>
+  </body>
+</html>

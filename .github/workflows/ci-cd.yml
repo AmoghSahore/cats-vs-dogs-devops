@@ -1,0 +1,80 @@
+name: Cats vs Dogs CI/CD
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cats-vs-dogs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test, build, and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Build image
+        id: build-image
+        shell: bash
+        run: |
+          version="$(tr -d '\r' < VERSION)"
+          if [[ ! "$version" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+            echo 'VERSION must contain a valid Docker tag' >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          docker build --label "org.opencontainers.image.version=$version" -t "cats-vs-dogs:$GITHUB_SHA" .
+      - name: Publish to Docker Hub
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          VERSION_TAG: ${{ steps.build-image.outputs.version }}
+        run: |
+          test -n "$DOCKERHUB_USERNAME"
+          test -n "$DOCKERHUB_TOKEN"
+          image="$DOCKERHUB_USERNAME/cats-vs-dogs"
+          sha_image="$image:$GITHUB_SHA"
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          if docker manifest inspect "$sha_image" > /dev/null 2>&1; then
+            docker pull "$sha_image"
+          else
+            docker tag "cats-vs-dogs:$GITHUB_SHA" "$sha_image"
+            docker push "$sha_image"
+          fi
+          docker tag "$sha_image" "$image:$VERSION_TAG"
+          docker push "$image:$VERSION_TAG"
+
+  deploy:
+    name: Deploy to Killercoda
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: [self-hosted, linux, x64, killercoda]
+    timeout-minutes: 5
+    steps:
+      - name: Set the exact published image and verify rollout
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          test -n "$DOCKERHUB_USERNAME"
+          image="$DOCKERHUB_USERNAME/cats-vs-dogs:$GITHUB_SHA"
+          kubectl -n default set image deployment/cats-vs-dogs "app=$image"
+          kubectl -n default rollout status deployment/cats-vs-dogs --timeout=180s
+          kubectl -n default get pods -l app.kubernetes.io/name=cats-vs-dogs -o wide
+          kubectl -n default get deployments cats-vs-dogs
+          kubectl -n default get deployment cats-vs-dogs -o jsonpath='{.spec.template.spec.containers[?(@.name=="app")].image}{"\n"}'

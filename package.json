@@ -1,0 +1,19 @@
+{
+  "name": "cats-vs-dogs-devops",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cats vs Dogs voting app for a DevOps exam",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "build": "node --check app.js && node --check server.js && node --check public/app.js && node --check test/app.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongodb": "^6.17.0",
+    "prom-client": "^15.1.3"
+  }
+}

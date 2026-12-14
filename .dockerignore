@@ -1,0 +1,10 @@
+**
+!package.json
+!package-lock.json
+!VERSION
+!app.js
+!server.js
+!public/
+!public/**
+!views/
+!views/**

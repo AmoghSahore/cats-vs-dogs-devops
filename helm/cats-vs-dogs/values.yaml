@@ -1,0 +1,17 @@
+replicaCount: 2
+appTitle: Cats vs Dogs
+
+image:
+  repository: amoghsahore2/cats-vs-dogs
+  tag: v1
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+demoPassword: DEMO_ONLY_not_a_real_password
